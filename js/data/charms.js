@@ -1,0 +1,41 @@
+/* HIASAN FOTO (charms) — menempel di tiap foto, boleh dipakai beberapa sekaligus.
+   back = di belakang foto, front = di depan foto.
+   o: {w, h, u, a, b, path, border} — w/h ukuran foto, u sisi terpendek, a/b warna hiasan. Titik 0,0 = tengah foto */
+window.WD = window.WD || {};
+(function () {
+  const put = (x, o, id, X, Y, s, r = 0, swap) => WD.drawArt(x, id, X * o.w, Y * o.h, s * o.u, r, swap ? o.b : o.a, swap ? o.a : o.b, 4);
+  const set = list => (x, o) => list.forEach(q => put(x, o, ...q));
+  const oval = (x, X, Y, rx, ry, r, fill, ink) => { x.beginPath(); x.ellipse(X, Y, rx, ry, r, 0, 7); x.fillStyle = fill; if (ink) { x.lineWidth = Math.max(4, rx * .12); x.strokeStyle = ink; x.stroke(); } x.fill(); };
+  const beads = (x, o, width, gap, color) => { x.save(); x.lineCap = "round"; x.lineJoin = "round"; x.setLineDash([.01, gap]); x.lineWidth = width; x.strokeStyle = color; x.stroke(o.path); x.restore(); };
+
+  /* halus: emas, mutiara, daun */
+  const rnd = i => { const v = Math.sin(i * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
+  const ico = (x, id, X, Y, s, r = 0) => WD.fillIcon(x, id, X, Y, s, r);
+  const sprig = (x, X, Y, len, rot, flip) => { x.save(); x.translate(X, Y); x.rotate(rot); x.scale(len / 100, len / 100 * flip); x.lineWidth = 2.4; x.lineCap = "round"; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(50, -26, 100, -8); x.stroke(); for (let i = 1; i < 10; i++) { const t = i / 10, px = 2 * (1 - t) * t * 50 + t * t * 100, py = -2 * (1 - t) * t * 26 - t * t * 8, L = 22 - i * 1.3; [-1, 1].forEach(d => { x.save(); x.translate(px, py); x.rotate(-.2 + d * .85); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(L * .5, -L * .3, L, 0); x.quadraticCurveTo(L * .5, L * .3, 0, 0); x.fill(); x.restore(); }); } x.restore(); };
+  WD.CHARMS = {
+    gilded: { name: "Torn gold rim", fine: 1, back(x, o) { x.save(); x.strokeStyle = WD.metal(x); x.lineJoin = "round"; for (let i = 0; i < 7; i++) { x.setLineDash([20 + rnd(i) * 70, 14 + rnd(i + 9) * 60, 34 + rnd(i + 4) * 40, 20 + rnd(i + 2) * 50]); x.lineDashOffset = rnd(i + 5) * 300; x.lineWidth = o.border * 2 + 14 + i * 7; x.stroke(o.path); } x.setLineDash([]); x.lineWidth = o.border * 2 + 16; x.stroke(o.path); x.restore(); } },
+    flakes: { name: "Gold flakes", fine: 1, front(x, o) { x.fillStyle = WD.metal(x); for (let i = 0; i < 80; i++) { const c = i % 2 ? 1 : -1, d = rnd(i) * rnd(i + 200), X = c * (o.w * .5 - d * o.w * .42), Y = c * (o.h * .5 - rnd(i + 70) * rnd(i + 31) * o.h * .5), r = o.u * (.004 + rnd(i + 11) ** 3 * .034); x.beginPath(); for (let k = 0; k < 6; k++) { const a = k * 1.047 + i, q = r * (.6 + rnd(i * 7 + k) * .8); x.lineTo(X + Math.cos(a) * q, Y + Math.sin(a) * q); } x.fill(); } } },
+    sprig: { name: "Gold leaves", fine: 1, front(x, o) { x.fillStyle = x.strokeStyle = WD.metal(x); const w = o.w / 2, h = o.h / 2, s = o.u * .6; sprig(x, -w - 14, h * .42, s, 1.05, -1); sprig(x, -w - 14, h * .72, s * .8, .55, -1); sprig(x, w + 14, -h * .42, s, 1.05 + Math.PI, -1); sprig(x, w + 14, -h * .72, s * .8, .55 + Math.PI, -1); } },
+    goldstars: { name: "Gold stars", fine: 1, front(x, o) { x.fillStyle = WD.metal(x); [[-.44, -.36, .24], [-.33, -.47, .11], [-.47, -.17, .08], [.44, .38, .2], [.35, .48, .1], [.47, .2, .13]].forEach(([X, Y, s], i) => ico(x, "sparkle", X * o.w, Y * o.h, s * o.u)); } },
+    goldmoon: { name: "Gold moon", fine: 1, front(x, o) { x.fillStyle = WD.metal(x); ico(x, "moon", o.w * .4, -o.h * .38, o.u * .27, .3); [[.27, -.46, .07], [.46, -.17, .1], [-.44, .42, .16], [-.34, .48, .07]].forEach(([X, Y, s]) => ico(x, "sparkle", X * o.w, Y * o.h, s * o.u)); } },
+    goldbow: { name: "Gold bow", fine: 1, front(x, o) { x.fillStyle = WD.metal(x); ico(x, "bow", 0, -o.h / 2, o.u * .34); } },
+    lace: { name: "Lace", fine: 1, back(x, o) { const w = 84 + o.border * 2, g = 74; beads(x, o, w + 8, g, WD.mix(o.a, "#ffffff", .2)); beads(x, o, w, g, "#ffffff"); beads(x, o, w - 26, g, o.a); x.save(); x.lineWidth = w - 46; x.strokeStyle = "#ffffff"; x.stroke(o.path); x.restore(); } },
+    bow: { name: "Big bow", front: set([["bow", 0, -.5, .46]]) },
+    ribbons: { name: "Two ribbons", front: set([["bow", -.43, -.42, .32, -24], ["bow", .43, -.42, .32, 24]]) },
+    clouds: { name: "Clouds", front: set([["cloud", -.38, .45, .5, -4], ["cloud", .36, .47, .42, 4, 1], ["star", .43, -.4, .24, 14, 1]]) },
+    meadow: { name: "Mushrooms", front: set([["mushroom", -.43, .34, .44, -8], ["mushroom", -.26, .44, .27, 8, 1], ["tulip", .44, .34, .38, 8, 1], ["daisy", .3, .47, .24, 0], ["butterfly", .42, -.42, .26, 16]]) },
+    dream: { name: "Hanging stars", front(x, o) { [[-.4, .2, "star", .24, 0], [-.23, .1, "heart", .2, 1], [.24, .13, "star", .17, 1], [.4, .24, "moon", .28, 0]].forEach(([X, l, id, s, q]) => { x.strokeStyle = "#fff"; x.lineWidth = 6; x.beginPath(); x.moveTo(X * o.w, -o.h / 2); x.lineTo(X * o.w, (-.5 + l) * o.h); x.stroke(); put(x, o, id, X, -.5 + l, s, 6, q); }); } },
+    butterflies: { name: "Butterflies", front: set([["butterfly", -.43, -.37, .36, -18], ["butterfly", .44, .34, .32, 16, 1], ["butterfly", .36, -.46, .19, 24]]) },
+    cub: { name: "Leopard ears", back(x, o) { [-1, 1].forEach(s => { const X = s * o.w * .33, Y = -o.h * .45, r = o.u * .2; oval(x, X, Y, r, r, 0, o.a, WD.mix(o.a, "#3a0f3f", .7)); oval(x, X, Y, r * .55, r * .55, 0, "#ffd6e8"); [[-.75, -.35], [-.2, -.8], [.5, -.65]].forEach(([i, j]) => oval(x, X + i * r, Y + j * r, r * .15, r * .1, i, WD.mix(o.a, "#3a0f1f", .65))); }); }, front: set([["bow", .3, -.44, .27, 14, 1]]) },
+    bunny: { name: "Bunny ears", back(x, o) { [-1, 1].forEach(s => { const X = s * o.u * .2, Y = -o.h / 2 - o.u * .1, r = s * .16; oval(x, X, Y, o.u * .105, o.u * .27, r, "#fff8f2", WD.mix(o.a, "#3a0f3f", .6)); oval(x, X, Y, o.u * .055, o.u * .19, r, o.a); }); }, front(x, o) { WD.drawArt(x, "bow", o.u * .24, -o.h / 2 + o.u * .02, o.u * .25, 12, o.a, o.b, 4); } },
+    wings: { name: "Fairy wings", back(x, o) { [-1, 1].forEach(s => { x.save(); x.scale(s, 1); x.translate(o.w * .5 - o.u * .16, o.u * .1); const k = o.u / 88; x.scale(k, k); x.translate(-13, 9); x.fillStyle = WD.mix(o.b, "#ffffff", .6); x.strokeStyle = WD.mix(o.a, "#3a0f3f", .6); x.lineWidth = 3; x.lineJoin = "round"; const p = new Path2D(WD.ART.heart[1][1]); x.stroke(p); x.fill(p); x.restore(); }); } },
+    crown: { name: "Crown", front(x, o) { put(x, o, "crown", 0, -.52, .4); [[-.3, -.46, .13], [.3, -.48, .16], [.42, -.34, .1]].forEach(q => put(x, o, "spark", ...q)); } },
+    tea: { name: "Tea party", front: set([["teacup", -.41, .37, .42, -8], ["cupcake", .42, .36, .4, 8, 1], ["strawberry", .25, .47, .2, -10], ["heart", .42, -.42, .26, 12]]) },
+    cubs: { name: "Leopard friend", front: set([["cub", -.41, .37, .42, -8], ["bow", .42, -.41, .34, 20, 1], ["heart", .43, .42, .24, 8]]) },
+    sea: { name: "Mermaid", front: set([["jelly", .42, -.32, .38, 10], ["shell", -.42, .4, .36, -10, 1], ["star", -.24, .47, .2, 12], ["shell", .4, .45, .24, 14]]) },
+    spell: { name: "Magic spell", front: set([["wand", .41, .34, .44, 4], ["potion", -.43, .38, .38, -8, 1], ["spark", -.4, -.36, .2], ["spark", -.28, -.45, .1], ["moon", .43, -.38, .28, 6, 1]]) },
+    space: { name: "Alien visit", front: set([["ufo", -.38, -.36, .42, -12], ["star", .43, -.4, .22, 14, 1], ["spark", .3, .43, .14], ["spark", .42, .36, .2]]) },
+    drip: { name: "Icing", front(x, o) { x.save(); x.clip(o.path); const n = 7, q = o.w / n, L = [.2, .11, .26, .15, .1, .24, .16], p = new Path2D(); p.moveTo(-o.w / 2, -o.h / 2 - 20); for (let i = 0; i < n; i++) { const X = -o.w / 2 + i * q, d = -o.h / 2 + o.h * L[i]; p.lineTo(X, d); p.arc(X + q * .3, d, q * .3, Math.PI, 0, true); const e = -o.h / 2 + o.h * .07; p.lineTo(X + q * .6, e); p.arc(X + q * .8, e, q * .2, Math.PI, 0); } p.lineTo(o.w / 2, -o.h / 2 - 20); x.fillStyle = o.a; x.fill(p); x.fillStyle = "rgba(255,255,255,.75)"; for (let i = 0; i < n; i++) { x.beginPath(); x.ellipse(-o.w / 2 + (i + .2) * q, -o.h / 2 + o.h * (L[i] - .02), q * .05, q * .13, .2, 0, 7); x.fill(); } x.restore(); } },
+    pearls: { name: "Pearls", fine: 1, front(x, o) { beads(x, o, 34, 37, WD.mix(o.a, "#ffffff", .5)); beads(x, o, 28, 37, "#fffafc"); x.save(); x.translate(-5, -5); beads(x, o, 9, 37, WD.mix(o.b, "#ffffff", .5)); x.restore(); } },
+  };
+})();

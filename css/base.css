@@ -1,0 +1,35 @@
+/* WARNA & TOMBOL — ganti warna utama web di sini. --foil (emas) dan --opal dibuat di js/app.js */
+:root {
+  --pink: #f9b4c5;  --rose: #f98aaa;  --wine: #8e1f4f;
+  --teal: #2f8f8a;  --aqua: #bfe2da;  --ink: #073b40;
+  --title: "Elsie", "Didot", "Bodoni MT", serif;  --font: "Jost", "Century Gothic", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--pink); color: var(--ink); font: 400 17px/1.45 var(--font); -webkit-tap-highlight-color: transparent; }
+h1, h2, p { margin: 0; } h1, h2 { font-family: var(--title); font-weight: 400; font-variant-ligatures: none; }
+button, input, select { font: inherit; color: inherit; }
+button, label, select, input[type=range], input[type=color], input[type=checkbox] { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+#video { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 24px; border: 2px solid transparent; border-radius: 99px; background: linear-gradient(var(--ink), var(--ink)) padding-box, var(--foil, #c9973f) border-box; color: #fff; font-weight: 500; white-space: nowrap; transition: background-color .2s; }
+.btn:hover { background: linear-gradient(#0f5a60, #0f5a60) padding-box, var(--foil, #c9973f) border-box; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { background: none; border: 1.5px solid currentColor; color: var(--ink); opacity: .5; cursor: not-allowed; }
+.btn.soft { background: none; border: 1.5px solid var(--ink); color: var(--ink); } .btn.soft:hover { background: rgba(255, 255, 255, .45); }
+.btn.big { min-height: 58px; padding: 10px 34px; font-size: 20px; }
+.btn input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.btn:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
+.flake { position: fixed; z-index: 60; pointer-events: none; background: var(--foil); clip-path: polygon(12% 20%, 60% 0, 100% 38%, 82% 100%, 30% 88%, 0 58%); }
+
+/* pintu batu yang terbelah */
+.curtain { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; visibility: hidden; }
+.curtain i { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; background: var(--rose); transition: transform 1.2s cubic-bezier(.76, 0, .2, 1); }
+.curtain canvas { position: absolute; top: 0; width: 100vw; height: 100%; }
+.curtain i:first-child { left: 0; } .curtain i:last-child { right: 0; } .curtain i:last-child canvas { right: 0; }
+.curtain i::after { content: ""; position: absolute; top: 0; bottom: 0; width: 9px; background: var(--foil); } .curtain i:first-child::after { right: 0; } .curtain i:last-child::after { left: 0; }
+.curtain.closed, .curtain.opening { visibility: visible; } .curtain.closed i { transition: none; }
+.curtain.opening i:first-child { transform: translateX(-101%); } .curtain.opening i:last-child { transform: translateX(101%); }
+@media (prefers-reduced-motion: reduce) { .curtain { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }

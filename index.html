@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whimsdy photobooth</title>
+<meta name="claude:search" content="whimsdy is a whimsical but classy photobooth web app, also called a photo strip maker or purikura-style selfie booth. Take or upload photos, light them with coloured lights and floating gold dust, then pick agate, glass tile, gold leaf, leopard, polkadot, storybook, retro or basic frames, add fine gold details and foil or dot-art stickers, and save the print as a JPG. Painted agate, gold foil and iridescent glass look in pink and teal.">
+<meta name="description" content="A whimsical photobooth in your browser. Pick a light, strike a pose, cover it in dot stickers.">
+<meta name="theme-color" content="#f98aaa">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-55 -55 110 110'><path fill='%23c9973f' d='M0 44C-64 2-48-42-23-42C-9-42 0-31 0-23C0-31 9-42 23-42C48-42 64 2 0 44Z'/></svg>">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/studio.css">
+</head>
+<body data-screen="home">
+
+<!-- 1. HALAMAN DEPAN (lukisannya dibuat di js/home.js) -->
+<main id="home" class="screen">
+  <canvas id="art" aria-hidden="true"></canvas>
+  <div id="strips" aria-hidden="true"></div>
+  <div class="intro">
+    <h1>whimsdy</h1>
+    <p>A photobooth of stone, gold and strange light.</p>
+    <button class="btn big" id="enter">Open the booth</button>
+  </div>
+</main>
+
+<!-- 2. FOTO -->
+<main id="shoot" class="screen" hidden>
+  <header class="bar"><button class="logo" data-go="home" aria-label="whimsdy, back to the entrance">whimsdy</button><button class="btn" id="toDecorate" disabled>Decorate</button></header>
+  <div class="work">
+    <section class="stage" aria-label="Camera">
+      <div class="mirror" id="mirrorFrame"><div class="view" id="view">
+        <canvas id="live"></canvas><span class="spot" id="spot" title="Drag the light onto your face"></span>
+        <b class="count" id="count" aria-live="assertive"></b><i class="flash" id="flash"></i>
+      </div></div>
+      <p class="note" id="camNote" role="status"></p>
+      <div class="controls">
+        <button class="btn big" id="shutter">Turn on camera</button>
+        <label class="btn soft">Upload photos<input type="file" id="upload" accept="image/*" multiple></label>
+        <label class="pick">Timer <select id="timer"><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option></select></label>
+        <label class="pick"><input type="checkbox" id="mirror" checked> Mirror</label>
+        <button class="btn soft" id="flip" hidden>Flip camera</button>
+      </div>
+      <div class="tray" id="tray" aria-label="Your photos"></div>
+    </section>
+    <aside class="panel">
+      <h2>Light</h2><div data-ui="light"></div>
+      <h2>Layout</h2><div data-ui="layout"></div>
+    </aside>
+  </div>
+</main>
+
+<!-- 3. HIAS -->
+<main id="decorate" class="screen" hidden>
+  <header class="bar"><button class="logo" data-go="home" aria-label="whimsdy, back to the entrance">whimsdy</button><span class="grow"></span><button class="btn soft" data-go="shoot">Back to camera</button><button class="btn soft" id="share" hidden>Share</button><button class="btn" id="save">Save JPG</button></header>
+  <div class="work">
+    <section class="stage" aria-label="Your print">
+      <div class="print" id="print" tabindex="0" aria-label="Your print. Arrow keys move the selected sticker, Delete removes it.">
+        <canvas id="result"></canvas>
+        <div class="sel" id="sel" hidden><button id="selDel" aria-label="Remove sticker">×</button><span id="selGrip"></span></div>
+      </div>
+    </section>
+    <aside class="panel">
+      <nav class="tabs" id="tabs"><button data-tab="frame">Frame</button><button data-tab="shape">Shape</button><button data-tab="light">Light</button><button data-tab="stickers">Stickers</button><button data-tab="caption">Caption</button></nav>
+      <div data-pane="frame">
+        <h2>Ready-made frames</h2><div id="frameGroups" class="chips"></div><div id="frames" class="grid"></div>
+        <h2>Details on your photos</h2><p class="hint">Pick as many as you like.</p><div id="fine" class="grid"></div>
+        <h2>Colours</h2>
+        <div class="colors"><label><input type="color" id="c0">Paper</label><label><input type="color" id="c1">Pattern</label><label><input type="color" id="c2">Accent</label><label><input type="color" id="cb">Photo border</label><label><input type="color" id="k0">Details</label><label><input type="color" id="k1">Details, second</label></div>
+        <label class="pick"><input type="checkbox" id="goldBorder"> Gold photo border</label>
+        <div id="palettes" class="palettes"></div>
+        <h2>Pattern</h2><div id="patterns" class="grid"></div>
+        <label class="slide">Pattern size <input type="range" id="pscale" min=".4" max="2.2" step=".05"></label>
+        <h2>Paper trim</h2><div id="trims" class="grid"></div>
+        <h2>Playful details</h2><div id="charms" class="grid"></div>
+      </div>
+      <div data-pane="shape" hidden>
+        <h2>Photo shape</h2><div id="shapes" class="grid"></div>
+        <label class="slide">Border thickness <input type="range" id="border" min="0" max="50"></label>
+        <label class="slide">Photo zoom <input type="range" id="zoom" min="1" max="2.5" step=".05" value="1"></label>
+        <p class="hint">Drag a photo on the print to move it inside its shape.</p>
+        <h2>Paper edge</h2><div id="edges" class="grid"></div>
+        <h2>Layout</h2><div data-ui="layout"></div>
+      </div>
+      <div data-pane="light" hidden><div data-ui="light"></div></div>
+      <div data-pane="stickers" hidden>
+        <h2>Sticker colour</h2><div class="swatches" id="stColors"></div>
+        <h2>Foil stickers</h2><div id="foilStickers" class="grid small"></div>
+        <h2>Dot stickers</h2><div id="dotStyles" class="chips"></div><div id="dotStickers" class="grid small"></div>
+        <form class="word" id="wordForm"><label for="word">Turn a word into dots</label><input id="word" maxlength="16" placeholder="your name" autocomplete="off"><button class="btn soft">Add</button></form>
+        <h2>Text stickers</h2><div id="textStickers" class="texts"></div>
+        <h2>Cutout stickers</h2><div id="cutStickers" class="grid small"></div>
+        <h2>Storybook stickers</h2><div id="artStickers" class="grid small"></div>
+        <div class="rowbtn"><button class="btn soft" id="sprinkle">Scatter for me</button><button class="btn soft" id="clear">Remove all</button></div>
+      </div>
+      <div data-pane="caption" hidden>
+        <h2>Caption</h2>
+        <label class="field">Text <input id="caption" maxlength="32" autocomplete="off"></label>
+        <label class="pick"><input type="checkbox" id="date" checked> Show the date</label>
+        <div class="colors"><label><input type="color" id="capColor">Text colour</label></div>
+        <h2>Behind the text</h2><div id="labels" class="chips"></div>
+        <h2>Lettering</h2><div id="fonts" class="chips"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<dialog class="copy" id="copy"><p>Press and hold the picture, or right-click it, then choose save image.</p><img id="copyImg" alt="Your finished print"><button class="btn" id="copyClose">Close</button></dialog>
+
+<div class="curtain" id="curtain" aria-hidden="true"><i></i><i></i></div>
+<video id="video" playsinline muted></video>
+
+<!-- Data: yang paling sering kamu ubah -->
+<script src="js/data/art.js"></script>
+<script src="js/data/lights.js"></script>
+<script src="js/data/magic.js"></script>
+<script src="js/data/layouts.js"></script>
+<script src="js/data/shapes.js"></script>
+<script src="js/data/patterns.js"></script>
+<script src="js/data/charms.js"></script>
+<script src="js/data/frames.js"></script>
+<script src="js/data/stickers.js"></script>
+<!-- Mesin -->
+<script src="js/core/texture.js"></script>
+<script src="js/core/light-engine.js"></script>
+<script src="js/core/dots.js"></script>
+<script src="js/core/compose.js"></script>
+<!-- Halaman -->
+<script src="js/app.js"></script>
+<script src="js/home.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/editor.js"></script>
+</body>
+</html>

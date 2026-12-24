@@ -1,0 +1,10 @@
+/* FONT — simpan file .woff2 di folder ini, daftarkan di sini, lalu tambahkan ke WD.FONTS di js/data/frames.js */
+@font-face { font-family: "Elsie"; src: url("elsie.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Jost"; src: url("jost.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("playfair-italic.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Italiana"; src: url("italiana.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Mystery Quest"; src: url("mystery-quest.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "DynaPuff"; src: url("dynapuff.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Gaegu"; src: url("gaegu.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Caveat Brush"; src: url("caveat-brush.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Pixelify Sans"; src: url("pixelify-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
